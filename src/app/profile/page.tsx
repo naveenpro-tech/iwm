@@ -45,8 +45,8 @@ export default function ProfilePage() {
     username: profile?.username || "User",
     displayName: profile?.full_name || profile?.username || "User",
     bio: profile?.bio || "No bio yet",
-    avatarUrl: profile?.avatar_url || "/placeholder.svg",
-    coverUrl: "/profile-cover-cinematic.png", // Default cover
+    avatarUrl: profile?.avatar_url || "/diverse-avatars.png",
+    coverUrl: "/cinematic-lighting.png", // Default cover
     location: profile?.location || "Not specified",
     memberSince: new Date(profile?.created_at || user.created_at).getFullYear().toString(),
     isVerified: profile?.is_verified || false,

@@ -59,13 +59,10 @@ export function ProfileHeader({ userData, profile, onSave, onUploadAvatar }: Pro
     <motion.div className="relative w-full" initial="hidden" animate="visible" variants={containerVariants}>
       {/* Cover Photo */}
       <div className="relative w-full h-40 md:h-64 lg:h-80 overflow-hidden">
-        <Image
-          src={userData.coverUrl || "/placeholder.svg?height=400&width=1200&query=cinematic+background"}
+        <img
+          src={userData.coverUrl || "/cinematic-lighting.png"}
           alt="Profile cover"
-          fill
-          className="object-cover"
-          sizes="100vw"
-          priority
+          className="object-cover w-full h-full"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#1A1A1A] via-transparent to-transparent" />
       </div>
@@ -76,8 +73,8 @@ export function ProfileHeader({ userData, profile, onSave, onUploadAvatar }: Pro
           {/* Avatar */}
           <motion.div className="relative z-10" variants={itemVariants}>
             <div className="w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden border-4 border-[#1A1A1A] bg-[#282828]">
-              <Image
-                src={userData.avatarUrl || "/placeholder.svg?height=160&width=160&query=person+silhouette"}
+              <img
+                src={userData.avatarUrl || "/diverse-avatars.png"}
                 alt={userData.displayName}
                 width={160}
                 height={160}

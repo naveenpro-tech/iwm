@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
-import Image from "next/image"
+
 import type { ProfileData } from "@/lib/hooks/useProfile"
 
 interface ProfileEditModalProps {
@@ -126,7 +126,7 @@ export function ProfileEditModal({ isOpen, onClose, profile, onSave, onUploadAva
                   <div className="relative">
                     <div className="w-32 h-32 rounded-full overflow-hidden bg-gray-800 border-4 border-purple-500/20">
                       {avatarPreview ? (
-                        <Image
+                        <img
                           src={avatarPreview}
                           alt="Avatar preview"
                           width={128}
