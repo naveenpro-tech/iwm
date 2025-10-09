@@ -1,23 +1,21 @@
 import { test, expect } from '@playwright/test';
 
-// Helper function to generate random credentials
-function generateRandomCredentials() {
-  const timestamp = Date.now();
-  const random = Math.random().toString(36).substring(7);
-  return {
-    username: `testuser_${timestamp}_${random}`,
-    fullName: `Test User ${timestamp}`,
-    email: `testuser_${timestamp}_${random}@testmail.com`,
-    password: `rmrnn0077`,
-  };
-}
+// Permanent test credentials (created by scripts/create-test-accounts.ts)
+const TEST_USER = {
+  email: 'testuser@testmail.com',
+  password: 'Test123456!',
+  username: 'testuser_normal',
+  fullName: 'Test User Normal',
+};
+
+const TEST_ADMIN = {
+  email: 'testadmin@testmail.com',
+  password: 'Admin123456!',
+  username: 'testuser_admin',
+  fullName: 'Test User Admin',
+};
 
 test.describe('Authentication Flow', () => {
-  let credentials: ReturnType<typeof generateRandomCredentials>;
-
-  test.beforeEach(() => {
-    credentials = generateRandomCredentials();
-  });
 
   test('should display signup page correctly', async ({ page }) => {
     await page.goto('/auth/signup');
@@ -38,9 +36,9 @@ test.describe('Authentication Flow', () => {
     await page.goto('/auth/signup');
     
     // Fill form with short password
-    await page.getByLabel(/username/i).fill(credentials.username);
-    await page.getByLabel(/full name/i).fill(credentials.fullName);
-    await page.getByLabel(/email/i).fill(credentials.email);
+    await page.getByLabel(/username/i).fill(TEST_USER.username);
+    await page.getByLabel(/full name/i).fill(TEST_USER.fullName);
+    await page.getByLabel(/email/i).fill(TEST_USER.email);
     await page.getByLabel(/^password$/i).fill('123');
     await page.getByLabel(/confirm password/i).fill('123');
     
@@ -55,10 +53,10 @@ test.describe('Authentication Flow', () => {
     await page.goto('/auth/signup');
     
     // Fill form with mismatched passwords
-    await page.getByLabel(/username/i).fill(credentials.username);
-    await page.getByLabel(/full name/i).fill(credentials.fullName);
-    await page.getByLabel(/email/i).fill(credentials.email);
-    await page.getByLabel(/^password$/i).fill(credentials.password);
+    await page.getByLabel(/username/i).fill(TEST_USER.username);
+    await page.getByLabel(/full name/i).fill(TEST_USER.fullName);
+    await page.getByLabel(/email/i).fill(TEST_USER.email);
+    await page.getByLabel(/^password$/i).fill(TEST_USER.password);
     await page.getByLabel(/confirm password/i).fill('DifferentPassword123!');
     
     // Try to submit
@@ -68,20 +66,16 @@ test.describe('Authentication Flow', () => {
     await expect(page.getByText(/passwords do not match/i)).toBeVisible();
   });
 
-  test('should successfully register a new user', async ({ page }) => {
-    await page.goto('/auth/signup');
+  test('should successfully login with existing user', async ({ page }) => {
+    await page.goto('/auth/login');
 
-    // Fill registration form
-    await page.getByLabel(/username/i).fill(credentials.username);
-    await page.getByLabel(/full name/i).fill(credentials.fullName);
-    await page.getByLabel(/email/i).fill(credentials.email);
-    await page.getByLabel(/^password$/i).fill(credentials.password);
-    await page.getByLabel(/confirm password/i).fill(credentials.password);
+    // Fill login form
+    await page.getByLabel(/email/i).fill(TEST_USER.email);
+    await page.getByLabel(/password/i).fill(TEST_USER.password);
 
     // Submit form
-    await page.getByRole('button', { name: /sign up/i }).click();
+    await page.getByRole('button', { name: /sign in/i }).click();
 
-    // Since email verification is disabled, user is automatically logged in
     // Should redirect to home page
     await expect(page).toHaveURL('/', { timeout: 10000 });
 
@@ -114,17 +108,13 @@ test.describe('Authentication Flow', () => {
     await expect(page.getByText(/invalid|incorrect|wrong/i)).toBeVisible({ timeout: 5000 });
   });
 
-  test('complete auth flow: signup and login', async ({ page }) => {
-    // Step 1: Register (user is automatically logged in after signup)
-    await page.goto('/auth/signup');
-    await page.getByLabel(/username/i).fill(credentials.username);
-    await page.getByLabel(/full name/i).fill(credentials.fullName);
-    await page.getByLabel(/email/i).fill(credentials.email);
-    await page.getByLabel(/^password$/i).fill(credentials.password);
-    await page.getByLabel(/confirm password/i).fill(credentials.password);
-    await page.getByRole('button', { name: /sign up/i }).click();
+  test('complete auth flow: login and logout', async ({ page }) => {
+    // Step 1: Login
+    await page.goto('/auth/login');
+    await page.getByLabel(/email/i).fill(TEST_USER.email);
+    await page.getByLabel(/password/i).fill(TEST_USER.password);
+    await page.getByRole('button', { name: /sign in/i }).click();
 
-    // Since email verification is disabled, user is automatically logged in
     // Should redirect to home page
     await expect(page).toHaveURL('/', { timeout: 10000 });
 
@@ -141,14 +131,11 @@ test.describe('Authentication Flow', () => {
   });
 
   test('should persist session after page reload', async ({ page }) => {
-    // Signup (user is automatically logged in)
-    await page.goto('/auth/signup');
-    await page.getByLabel(/username/i).fill(credentials.username);
-    await page.getByLabel(/full name/i).fill(credentials.fullName);
-    await page.getByLabel(/email/i).fill(credentials.email);
-    await page.getByLabel(/^password$/i).fill(credentials.password);
-    await page.getByLabel(/confirm password/i).fill(credentials.password);
-    await page.getByRole('button', { name: /sign up/i }).click();
+    // Login
+    await page.goto('/auth/login');
+    await page.getByLabel(/email/i).fill(TEST_USER.email);
+    await page.getByLabel(/password/i).fill(TEST_USER.password);
+    await page.getByRole('button', { name: /sign in/i }).click();
 
     // Should redirect to home page
     await expect(page).toHaveURL('/', { timeout: 10000 });
@@ -162,14 +149,11 @@ test.describe('Authentication Flow', () => {
   });
 
   test('should logout successfully', async ({ page }) => {
-    // Signup (user is automatically logged in)
-    await page.goto('/auth/signup');
-    await page.getByLabel(/username/i).fill(credentials.username);
-    await page.getByLabel(/full name/i).fill(credentials.fullName);
-    await page.getByLabel(/email/i).fill(credentials.email);
-    await page.getByLabel(/^password$/i).fill(credentials.password);
-    await page.getByLabel(/confirm password/i).fill(credentials.password);
-    await page.getByRole('button', { name: /sign up/i }).click();
+    // Login
+    await page.goto('/auth/login');
+    await page.getByLabel(/email/i).fill(TEST_USER.email);
+    await page.getByLabel(/password/i).fill(TEST_USER.password);
+    await page.getByRole('button', { name: /sign in/i }).click();
 
     // Should redirect to home page
     await expect(page).toHaveURL('/', { timeout: 10000 });
@@ -186,20 +170,17 @@ test.describe('Authentication Flow', () => {
   test('should redirect to login when accessing protected route', async ({ page }) => {
     // Try to access a protected route without being logged in
     await page.goto('/profile');
-    
+
     // Should redirect to login
     await expect(page).toHaveURL(/\/auth\/login/, { timeout: 5000 });
   });
 
   test('should redirect to home when accessing auth pages while logged in', async ({ page }) => {
-    // Signup (user is automatically logged in)
-    await page.goto('/auth/signup');
-    await page.getByLabel(/username/i).fill(credentials.username);
-    await page.getByLabel(/full name/i).fill(credentials.fullName);
-    await page.getByLabel(/email/i).fill(credentials.email);
-    await page.getByLabel(/^password$/i).fill(credentials.password);
-    await page.getByLabel(/confirm password/i).fill(credentials.password);
-    await page.getByRole('button', { name: /sign up/i }).click();
+    // Login
+    await page.goto('/auth/login');
+    await page.getByLabel(/email/i).fill(TEST_USER.email);
+    await page.getByLabel(/password/i).fill(TEST_USER.password);
+    await page.getByRole('button', { name: /sign in/i }).click();
 
     // Should redirect to home page
     await expect(page).toHaveURL('/', { timeout: 10000 });

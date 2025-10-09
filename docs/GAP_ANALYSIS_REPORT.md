@@ -230,6 +230,7 @@
 **Pages**: 6 pages
 - ✅ `/talent-hub` - Talent hub home
 - ✅ `/talent-hub/calls` - Casting calls listing
+
 - ✅ `/talent-hub/calls/[id]` - Casting call details
 - ✅ `/talent-hub/post` - Post casting call
 - ✅ `/talent-hub/profile/[id]` - Talent profile

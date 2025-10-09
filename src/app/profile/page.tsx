@@ -10,6 +10,7 @@ import { ProfileFavorites } from "@/components/profile/sections/profile-favorite
 import { ProfileHistory } from "@/components/profile/sections/profile-history"
 import { ProfileSettings } from "@/components/profile/sections/profile-settings"
 import { useAuth } from "@/lib/contexts/AuthContext"
+import { useProfile } from "@/lib/hooks/useProfile"
 import { Loader2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 
@@ -17,8 +18,11 @@ type ProfileSection = "overview" | "reviews" | "watchlist" | "favorites" | "hist
 
 export default function ProfilePage() {
   const [activeSection, setActiveSection] = useState<ProfileSection>("overview")
-  const { user, profile, loading } = useAuth()
+  const { user, loading: authLoading } = useAuth()
+  const { profile, stats, loading: profileLoading, updateProfile, uploadAvatar, refetch } = useProfile(user?.id || null)
   const router = useRouter()
+
+  const loading = authLoading || profileLoading
 
   // Show loading state
   if (loading) {
@@ -46,13 +50,7 @@ export default function ProfilePage() {
     location: profile?.location || "Not specified",
     memberSince: new Date(profile?.created_at || user.created_at).getFullYear().toString(),
     isVerified: profile?.is_verified || false,
-    stats: {
-      reviews: 0, // TODO: Fetch from API
-      watchlist: 0, // TODO: Fetch from API
-      favorites: 0, // TODO: Fetch from API
-      following: 0, // TODO: Fetch from API
-      followers: 0, // TODO: Fetch from API
-    },
+    stats,
   }
 
   const renderSection = () => {
@@ -76,7 +74,12 @@ export default function ProfilePage() {
 
   return (
     <div className="min-h-screen bg-[#1A1A1A] pt-14 md:pt-16">
-      <ProfileHeader userData={userData} />
+      <ProfileHeader
+        userData={userData}
+        profile={profile || undefined}
+        onSave={updateProfile}
+        onUploadAvatar={uploadAvatar}
+      />
 
       <div className="max-w-7xl mx-auto px-4 md:px-6 pb-20">
         <ProfileNavigation activeSection={activeSection} onSectionChange={setActiveSection} stats={userData.stats} />

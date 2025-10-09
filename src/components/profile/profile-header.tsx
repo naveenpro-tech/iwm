@@ -6,6 +6,8 @@ import { motion } from "framer-motion"
 import { Edit, MapPin, Calendar, Check, Share2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useMobile } from "@/hooks/use-mobile"
+import { ProfileEditModal } from "./profile-edit-modal"
+import type { ProfileData } from "@/lib/hooks/useProfile"
 
 interface UserData {
   id: string
@@ -28,9 +30,12 @@ interface UserData {
 
 interface ProfileHeaderProps {
   userData: UserData
+  profile?: ProfileData
+  onSave?: (updates: Partial<ProfileData>) => Promise<{ data: any; error: Error | null }>
+  onUploadAvatar?: (file: File) => Promise<{ data: string | null; error: Error | null }>
 }
 
-export function ProfileHeader({ userData }: ProfileHeaderProps) {
+export function ProfileHeader({ userData, profile, onSave, onUploadAvatar }: ProfileHeaderProps) {
   const [isEditing, setIsEditing] = useState(false)
   const isMobile = useMobile()
 
@@ -142,6 +147,17 @@ export function ProfileHeader({ userData }: ProfileHeaderProps) {
           </motion.div>
         </div>
       </div>
+
+      {/* Edit Profile Modal */}
+      {profile && onSave && onUploadAvatar && (
+        <ProfileEditModal
+          isOpen={isEditing}
+          onClose={() => setIsEditing(false)}
+          profile={profile}
+          onSave={onSave}
+          onUploadAvatar={onUploadAvatar}
+        />
+      )}
     </motion.div>
   )
 }
