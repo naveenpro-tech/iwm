@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Loader2, Film, CheckCircle2 } from 'lucide-react'
+import { Loader2, Film } from 'lucide-react'
 import Link from 'next/link'
 
 export default function SignupForm() {
@@ -21,7 +21,6 @@ export default function SignupForm() {
   const [fullName, setFullName] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const [success, setSuccess] = useState(false)
 
   // Set page title
   useEffect(() => {
@@ -63,7 +62,6 @@ export default function SignupForm() {
     e.preventDefault()
     setLoading(true)
     setError('')
-    setSuccess(false)
 
     if (!validateForm()) {
       setLoading(false)
@@ -78,31 +76,9 @@ export default function SignupForm() {
       return
     }
 
-    // Signup successful
-    setSuccess(true)
-    setLoading(false)
-
-    // Since email verification is disabled, user is automatically logged in
+    // Signup successful - user is automatically logged in (email verification disabled)
     // Redirect to home page immediately
     router.push('/')
-  }
-
-  if (success) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-siddu-bg-dark via-siddu-bg-card to-siddu-bg-dark p-4">
-        <Card className="w-full max-w-md bg-siddu-bg-card border-siddu-border">
-          <CardContent className="pt-6">
-            <div className="flex flex-col items-center justify-center space-y-4 text-center">
-              <CheckCircle2 className="h-16 w-16 text-green-500" />
-              <h2 className="text-2xl font-bold text-white">Account Created!</h2>
-              <p className="text-siddu-text-muted">
-                Your account has been successfully created. Redirecting to login...
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    )
   }
 
   return (

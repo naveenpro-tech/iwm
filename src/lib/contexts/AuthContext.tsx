@@ -137,41 +137,58 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signUp = async (email: string, password: string, username: string, fullName: string) => {
     try {
+      console.log('Starting signup process...')
+
       // 1. Create auth user
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email,
         password,
       })
 
+      console.log('Auth signup result:', { authData, authError })
+
       if (authError) throw authError
 
-      // 2. Create user profile (email is stored in auth.users, not users table)
-      if (authData.user) {
-        // Check if profile already exists (in case of email confirmation resend)
-        const { data: existingProfile } = await supabase
-          .from('users')
-          .select('id')
-          .eq('id', authData.user.id)
-          .single()
-
-        if (!existingProfile) {
-          const { error: profileError } = await supabase
-            .from('users')
-            .insert({
-              id: authData.user.id,
-              username,
-              full_name: fullName,
-            })
-
-          if (profileError) {
-            console.error('Profile creation error:', profileError)
-            throw profileError
-          }
-        }
-
-        await fetchProfile(authData.user.id)
+      if (!authData.user) {
+        throw new Error('No user data returned from signup')
       }
 
+      console.log('Creating user profile for:', authData.user.id)
+
+      // 2. Create user profile (email is stored in auth.users, not users table)
+      // Check if profile already exists (in case of email confirmation resend)
+      const { data: existingProfile } = await supabase
+        .from('users')
+        .select('id')
+        .eq('id', authData.user.id)
+        .single()
+
+      console.log('Existing profile check:', existingProfile)
+
+      if (!existingProfile) {
+        const { error: profileError } = await supabase
+          .from('users')
+          .insert({
+            id: authData.user.id,
+            username,
+            full_name: fullName,
+          })
+
+        console.log('Profile creation result:', { profileError })
+
+        if (profileError) {
+          console.error('Profile creation error:', profileError)
+          throw profileError
+        }
+      }
+
+      // 3. Update local state
+      console.log('Updating local state...')
+      setUser(authData.user)
+      setSession(authData.session)
+      await fetchProfile(authData.user.id)
+
+      console.log('Signup completed successfully')
       return { error: null }
     } catch (error) {
       console.error('SignUp error:', error)
