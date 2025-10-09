@@ -1,0 +1,197 @@
+"use client"
+
+import type React from "react"
+import { Suspense, useRef } from "react"
+import dynamic from "next/dynamic"
+import { useScroll, motion, type MotionValue } from "framer-motion"
+import { useTransform } from "framer-motion"
+import { useAuth } from "@/lib/contexts/AuthContext"
+import { LandingPage } from "@/components/landing/landing-page"
+import { Loader2 } from "lucide-react"
+
+// Skeletons
+import SectionSkeleton from "@/components/skeletons/section-skeleton"
+import BestSceneSectionSkeleton from "@/components/skeletons/best-scene-section-skeleton"
+
+// Mock data imports
+import {
+  mockProgressData,
+  mockWhatsNextData,
+  mockInfluenceData,
+  mockRecommendationData,
+  mockWeeklyGemData,
+} from "@/components/homepage/activity-snapshot/mock-data"
+import {
+  mockNewReleases,
+  mockMasterpieces,
+  mockSiddusPicks,
+  mockVignetteData,
+  mockTrendingPulses,
+  mockBestScenes,
+} from "@/components/homepage/mock-data"
+import { sidduFeatures } from "@/components/homepage/feature-matrix/features-data"
+
+// Helper component for parallax sections
+const ParallaxMotionSection = ({
+  children,
+  scrollYProgress,
+  className,
+  inputRange = [0, 1],
+  outputYRange = ["0px", "0px"],
+  outputOpacityRange = [1, 1],
+}: {
+  children: React.ReactNode
+  scrollYProgress: MotionValue<number>
+  className?: string
+  inputRange?: [number, number, number, number] | [number, number]
+  outputYRange?: [string, string] | [string, string, string, string]
+  outputOpacityRange?: [number, number] | [number, number, number, number]
+}) => {
+  const y = useTransform(scrollYProgress, inputRange as any, outputYRange as any)
+  const opacity = useTransform(scrollYProgress, inputRange as any, outputOpacityRange as any)
+  return (
+    <motion.section className={className} style={{ y, opacity }}>
+      {children}
+    </motion.section>
+  )
+}
+
+// Dynamically import sections
+const PersonalizedActivitySlider = dynamic(
+  () => import("@/components/homepage/activity-snapshot/personalized-activity-slider"),
+  {
+    loading: () => <SectionSkeleton message="Loading Personalized Insights..." heightClass="h-auto md:h-[480px]" />,
+    ssr: false,
+  },
+)
+
+const CinematicVignetteSection = dynamic(() => import("@/components/homepage/cinematic-vignette-section"), {
+  loading: () => <SectionSkeleton message="Loading Cinematic Vignette..." heightClass="h-auto md:h-[550px]" />,
+  ssr: false,
+})
+
+const FeatureMatrixSection = dynamic(() => import("@/components/homepage/feature-matrix/feature-matrix-section"), {
+  loading: () => <SectionSkeleton message="Loading Platform Features..." heightClass="h-auto min-h-[400px]" />,
+  ssr: false,
+})
+
+const NewReleasesSection = dynamic(() => import("@/components/homepage/new-releases-section"), {
+  loading: () => <SectionSkeleton message="Loading New Releases..." />,
+  ssr: false,
+})
+
+const GlobalMasterpiecesSection = dynamic(() => import("@/components/homepage/global-masterpieces-section"), {
+  loading: () => <SectionSkeleton message="Loading Global Masterpieces..." />,
+  ssr: false,
+})
+
+const SiddusPicksSection = dynamic(() => import("@/components/homepage/siddus-picks-section"), {
+  loading: () => <SectionSkeleton message="Loading Siddu's Picks..." />,
+  ssr: false,
+})
+
+const BestScenesSection = dynamic(() => import("@/components/homepage/best-scenes-section"), {
+  loading: () => <BestSceneSectionSkeleton />,
+  ssr: false,
+})
+
+const TrendingPulseSection = dynamic(() => import("@/components/homepage/trending-pulse-section"), {
+  loading: () => <SectionSkeleton message="Loading Trending Pulses..." />,
+  ssr: false,
+})
+
+export default function HomePage() {
+  const { user, loading } = useAuth()
+
+  // Show loading state
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-siddu-bg-dark">
+        <Loader2 className="h-8 w-8 animate-spin text-siddu-accent" />
+      </div>
+    )
+  }
+
+  // Show landing page for non-authenticated users
+  if (!user) {
+    return <LandingPage />
+  }
+
+  // Render authenticated home page
+  return <AuthenticatedHomePage />
+}
+
+// Separate component for authenticated users to avoid useScroll hydration issues
+function AuthenticatedHomePage() {
+  const pageRef = useRef<HTMLDivElement>(null)
+  const { scrollYProgress } = useScroll({
+    target: pageRef,
+    offset: ["start start", "end end"],
+  })
+
+  // Show home page for authenticated users
+  return (
+    <div ref={pageRef} className="bg-black text-white flex flex-col min-h-screen overflow-x-hidden">
+      <Suspense
+        fallback={<SectionSkeleton message="Loading Personalized Insights..." heightClass="h-auto md:h-[480px]" />}
+      >
+        <PersonalizedActivitySlider
+          mockProgressData={mockProgressData}
+          mockWhatsNextData={mockWhatsNextData}
+          mockInfluenceData={mockInfluenceData}
+          mockRecommendationData={mockRecommendationData}
+          mockWeeklyGemData={mockWeeklyGemData}
+        />
+      </Suspense>
+
+      <CinematicVignetteSection vignettes={[mockVignetteData]} scrollYProgress={scrollYProgress} />
+
+      <FeatureMatrixSection features={sidduFeatures} scrollYProgress={scrollYProgress} />
+
+      <ParallaxMotionSection
+        scrollYProgress={scrollYProgress}
+        inputRange={[0, 0.3, 0.7, 1]}
+        outputYRange={["0px", "20px", "-20px", "-40px"]}
+        outputOpacityRange={[0.5, 1, 1, 0.5]}
+      >
+        <NewReleasesSection movies={mockNewReleases} />
+      </ParallaxMotionSection>
+
+      <ParallaxMotionSection
+        scrollYProgress={scrollYProgress}
+        inputRange={[0, 0.4, 0.8, 1]}
+        outputYRange={["0px", "30px", "-30px", "-50px"]}
+        outputOpacityRange={[0.5, 1, 1, 0.5]}
+      >
+        <GlobalMasterpiecesSection films={mockMasterpieces} />
+      </ParallaxMotionSection>
+
+      <ParallaxMotionSection
+        scrollYProgress={scrollYProgress}
+        inputRange={[0, 0.5, 0.9, 1]}
+        outputYRange={["0px", "40px", "-40px", "-60px"]}
+        outputOpacityRange={[0.5, 1, 1, 0.5]}
+      >
+        <SiddusPicksSection picks={mockSiddusPicks} />
+      </ParallaxMotionSection>
+
+      <ParallaxMotionSection
+        scrollYProgress={scrollYProgress}
+        inputRange={[0, 0.6, 1, 1]}
+        outputYRange={["0px", "50px", "-50px", "-70px"]}
+        outputOpacityRange={[0.5, 1, 1, 0.5]}
+      >
+        <BestScenesSection scenes={mockBestScenes} />
+      </ParallaxMotionSection>
+
+      <ParallaxMotionSection
+        scrollYProgress={scrollYProgress}
+        inputRange={[0, 0.7, 1, 1]}
+        outputYRange={["0px", "60px", "-60px", "-80px"]}
+        outputOpacityRange={[0.5, 1, 1, 0.5]}
+      >
+        <TrendingPulseSection pulses={mockTrendingPulses} />
+      </ParallaxMotionSection>
+    </div>
+  )
+}

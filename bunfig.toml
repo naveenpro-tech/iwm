@@ -1,0 +1,29 @@
+# Bun Configuration File
+# This file configures Bun runtime settings for the Siddu Platform
+
+[install]
+# Use exact versions from package.json
+exact = true
+
+# Automatically install peer dependencies
+peer = true
+
+# Use the registry for package installation
+registry = "https://registry.npmjs.org/"
+
+[install.cache]
+# Cache directory for faster installs
+dir = ".bun-cache"
+
+[test]
+# Test configuration
+preload = ["./test/setup.ts"]
+coverage = true
+
+[run]
+# Automatically install dependencies when running scripts
+bun = true
+
+# Enable hot module reloading for development
+hot = true
+
