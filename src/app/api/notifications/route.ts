@@ -114,3 +114,65 @@ export async function PATCH(request: NextRequest) {
   }
 }
 
+export async function DELETE(request: NextRequest) {
+  try {
+    const searchParams = request.nextUrl.searchParams
+    const notificationId = searchParams.get('id')
+    const userId = searchParams.get('userId')
+    const deleteAll = searchParams.get('deleteAll') === 'true'
+
+    if (deleteAll && userId) {
+      // Delete all notifications for user
+      const { error } = await supabase
+        .from('notifications')
+        .delete()
+        .eq('user_id', userId)
+
+      if (error) {
+        console.error('Error deleting all notifications:', error)
+        return NextResponse.json(
+          { error: 'Failed to delete notifications', details: error.message },
+          { status: 500 }
+        )
+      }
+
+      return NextResponse.json({
+        success: true,
+        message: 'All notifications deleted',
+      })
+    }
+
+    if (notificationId) {
+      // Delete single notification
+      const { error } = await supabase
+        .from('notifications')
+        .delete()
+        .eq('id', notificationId)
+
+      if (error) {
+        console.error('Error deleting notification:', error)
+        return NextResponse.json(
+          { error: 'Failed to delete notification', details: error.message },
+          { status: 500 }
+        )
+      }
+
+      return NextResponse.json({
+        success: true,
+        message: 'Notification deleted',
+      })
+    }
+
+    return NextResponse.json(
+      { error: 'Either notification ID or deleteAll with userId is required' },
+      { status: 400 }
+    )
+  } catch (error) {
+    console.error('Unexpected error:', error)
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    )
+  }
+}
+

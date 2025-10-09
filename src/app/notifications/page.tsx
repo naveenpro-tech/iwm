@@ -1,12 +1,16 @@
 "use client"
 
-import { useState, useMemo, useEffect } from "react"
+import { useState, useMemo } from "react"
 import { motion } from "framer-motion"
 import { NotificationsHeader } from "@/components/notifications/notifications-header"
 import { NotificationFilters } from "@/components/notifications/notification-filters"
 import { NotificationsList } from "@/components/notifications/notifications-list"
 import { EmptyState } from "@/components/notifications/empty-state"
 import { useNotifications } from "@/lib/hooks/useData"
+import { useAuth } from "@/lib/contexts/AuthContext"
+import { apiClient } from "@/lib/api/client"
+import { Loader2 } from "lucide-react"
+import { useRouter } from "next/navigation"
 import type {
   Notification,
   NotificationFilters as NotificationFiltersType,
@@ -14,8 +18,8 @@ import type {
 } from "@/components/notifications/types"
 
 export default function NotificationsPage() {
-  // TODO: Get actual user ID from auth context
-  const userId = "00000000-0000-0000-0000-000000000001"
+  const { user, loading: authLoading } = useAuth()
+  const router = useRouter()
 
   const [filters, setFilters] = useState<NotificationFiltersType>({
     type: "all",
@@ -23,8 +27,19 @@ export default function NotificationsPage() {
     dateRange: "all",
   })
 
-  const { data: notificationsData, loading, error, refetch } = useNotifications(userId, filters.readStatus === "unread")
+  const { data: notificationsData, loading: notificationsLoading, error, refetch } = useNotifications(
+    user?.id || "",
+    filters.readStatus === "unread"
+  )
   const notifications = notificationsData || []
+
+  const loading = authLoading || notificationsLoading
+
+  // Redirect to login if not authenticated
+  if (!authLoading && !user) {
+    router.push('/auth/login')
+    return null
+  }
 
   const handleFiltersChange = (newFilters: NotificationFiltersType) => {
     setFilters(newFilters)
@@ -68,18 +83,32 @@ export default function NotificationsPage() {
     })
   }, [notifications, filters])
 
-  const markAsRead = (id: string) => {
-    setNotifications((prev) =>
-      prev.map((notification) => (notification.id === id ? { ...notification, isRead: true } : notification)),
-    )
+  const markAsRead = async (id: string) => {
+    try {
+      await apiClient.markNotificationAsRead(id)
+      refetch()
+    } catch (error) {
+      console.error('Error marking notification as read:', error)
+    }
   }
 
-  const markAllAsRead = () => {
-    setNotifications((prev) => prev.map((notification) => ({ ...notification, isRead: true })))
+  const markAllAsRead = async () => {
+    if (!user?.id) return
+    try {
+      await apiClient.markAllNotificationsAsRead(user.id)
+      refetch()
+    } catch (error) {
+      console.error('Error marking all notifications as read:', error)
+    }
   }
 
-  const deleteNotification = (id: string) => {
-    setNotifications((prev) => prev.filter((notification) => notification.id !== id))
+  const deleteNotification = async (id: string) => {
+    try {
+      await apiClient.deleteNotification(id)
+      refetch()
+    } catch (error) {
+      console.error('Error deleting notification:', error)
+    }
   }
 
   const unreadCount = useMemo(() => {
@@ -120,9 +149,18 @@ export default function NotificationsPage() {
     return counts
   }, [notifications])
 
+  // Show loading state
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#1A1A1A]">
+        <Loader2 className="h-8 w-8 animate-spin text-purple-500" />
+      </div>
+    )
+  }
+
   return (
     <motion.div
-      className="min-h-screen bg-[#1A1A1A] text-white pb-16"
+      className="min-h-screen bg-[#1A1A1A] text-white pb-16 pt-14 md:pt-16"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.5 }}

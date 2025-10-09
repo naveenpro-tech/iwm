@@ -258,6 +258,18 @@ class ApiClient {
       body: JSON.stringify({ userId, markAllAsRead: true }),
     })
   }
+
+  async deleteNotification(notificationId: string) {
+    return this.request(`/api/notifications?id=${notificationId}`, {
+      method: 'DELETE',
+    })
+  }
+
+  async deleteAllNotifications(userId: string) {
+    return this.request(`/api/notifications?userId=${userId}&deleteAll=true`, {
+      method: 'DELETE',
+    })
+  }
 }
 
 export const apiClient = new ApiClient()
