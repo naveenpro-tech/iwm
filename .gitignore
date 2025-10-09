@@ -44,3 +44,17 @@ next-env.d.ts
 # OS
 .DS_Store
 Thumbs.db
+
+# Large files and demo content
+public/placeholder-*.png
+public/placeholder-*.jpg
+public/generic-*.png
+public/generic-*.jpg
+public/abstract-*.png
+public/abstract-*.jpg
+public/demo-*.png
+public/demo-*.jpg
+
+# Test credentials (security)
+TEST_CREDENTIALS.md
+test-credentials.json
