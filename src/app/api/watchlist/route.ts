@@ -127,6 +127,53 @@ export async function POST(request: NextRequest) {
   }
 }
 
+export async function PATCH(request: NextRequest) {
+  try {
+    const body = await request.json()
+    const { id, priority, notes } = body
+
+    if (!id) {
+      return NextResponse.json(
+        { error: 'Watchlist item ID is required' },
+        { status: 400 }
+      )
+    }
+
+    const updates: any = {}
+    if (priority !== undefined) updates.priority = priority
+    if (notes !== undefined) updates.notes = notes
+
+    const { data: item, error } = await supabase
+      .from('watchlist')
+      .update(updates)
+      .eq('id', id)
+      .select(`
+        *,
+        movies(id, title, poster_path, release_date)
+      `)
+      .single()
+
+    if (error) {
+      console.error('Error updating watchlist item:', error)
+      return NextResponse.json(
+        { error: 'Failed to update watchlist item', details: error.message },
+        { status: 500 }
+      )
+    }
+
+    return NextResponse.json({
+      success: true,
+      data: item,
+    })
+  } catch (error) {
+    console.error('Unexpected error:', error)
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    )
+  }
+}
+
 export async function DELETE(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams

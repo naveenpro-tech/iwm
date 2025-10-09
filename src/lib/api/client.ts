@@ -145,6 +145,16 @@ class ApiClient {
     })
   }
 
+  async updateWatchlistItem(id: string, data: {
+    priority?: string
+    notes?: string
+  }) {
+    return this.request('/api/watchlist', {
+      method: 'PATCH',
+      body: JSON.stringify({ id, ...data }),
+    })
+  }
+
   async removeFromWatchlist(id: string) {
     return this.request(`/api/watchlist?id=${id}`, {
       method: 'DELETE',
