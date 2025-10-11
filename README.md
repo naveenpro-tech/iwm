@@ -172,6 +172,19 @@ siddu-verse-final-u3-main/
 
 ---
 
+## 🤝 Contributing
+
+Contributions are welcome! Please follow these steps:
+
+1. Fork the repository.
+2. Create a new branch (`git checkout -b feature/your-feature`).
+3. Make your changes.
+4. Commit your changes (`git commit -m 'feat: Add some feature'`).
+5. Push to the branch (`git push origin feature/your-feature`).
+6. Open a pull request.
+
+---
+
 ## 🛠️ Development
 
 ### Available Scripts
@@ -350,4 +363,3 @@ This project is designed to be **100% manageable by AI agents**:
 **Last Updated**: 2025-01-08
 **Version**: 1.0.0
 **Status**: Active Development
-
